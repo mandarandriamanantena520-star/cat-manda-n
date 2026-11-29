@@ -1,0 +1,8 @@
+CAT by Manda V4.47 - Consommation GO alignee sur la fiche papier
+CORRECTIF FONCTIONNEL : la CONSOM GO de chaque groupe = NIVEAU GO (J) + somme des Qte (L) de la ligne 1 (litres groupe) - NIVEAU GO (J+1), comme sur la fiche ecrite a la main. Avant (V4.30), la ligne 2 (Cuve T : CT AV - CT AP) etait utilisee des qu'elle etait remplie, ce qui donnait des ecarts (ex. fiche du 27/11/2026 : 2061 L au lieu de 2013 L).
+Verification fiche papier 27/11/2026 : GE1 630 / GE2 724 / GE3 659 = 2013 L ; CSP total 207,52 g/kWh.
+Appliquee partout : Fiche (app.js), Chef / PPS / DPR / verification (chef.js).
+La ligne 2 (Cuve T) reste affichee comme controle du stock.
+Note : la verification « CONSOM GO = Power plant fuel consumption » (stocks + transferts) reste inchangee ; elle peut signaler un ecart si les litres groupe et la Cuve T ne concordent pas.
+FICHIERS : app.js, chef.js, version.js, manifest.json (sw.js suit version.js).
+Mise en place : remplacer le dossier, Parametres > Sauvegarde > Mettre a jour, Ctrl+F5. Ouvrir la fiche puis « Actualiser » pour recalculer une fiche deja enregistree.

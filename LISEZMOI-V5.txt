@@ -1,0 +1,26 @@
+CAT by Manda V5 - Production JIRAMA affichee a cote de la production HFF
+NOUVEAU : dans « PRODUCTION PAR GROUPE » de la fiche, la ligne PRODUCTION (kWh) affiche maintenant deux valeurs cote a cote pour GE1 et GE2 : HFF (EMCP J+1 - J) | JIRAMA (index JIRAMA J+1 - J, x coefficient 8 pour GE1, x1 pour GE2), comme sur la fiche papier. GE3 : une seule valeur (pas d'index JIRAMA).
+Exemple fiche 27/11/2026 : GE1 2356 | 2344 ; GE2 3061 | 3038 ; GE3 2634.
+Les totaux (REALISATION U JOUR) sont inchanges. La valeur JIRAMA reste vide si l'index JIRAMA J ou J+1 n'est pas saisi.
+Ancienne regle conservee (V4.47) : CONSOM GO = Niveau J + Qte ligne 1 - Niveau J+1.
+FICHIERS : app.js, style.css, version.js, manifest.json, index.html, about.js (sw.js suit version.js).
+Mise en place : remplacer le dossier, Parametres > Sauvegarde > Mettre a jour, Ctrl+F5.
+
+--- V5 (suite) : Espace Chef + titre ---
+CHEF : la production affichee est maintenant celle de HFF (EMCP J+1 - J), plus celle de JIRAMA : carte d'accueil (kWh avec l'oeil), « kWh du jour », « kWh du mois », graphique Production 14 jours, rendement, carte de validation des fiches.
+Le CSP du Chef (accueil, delta, alerte CSP eleve, validation) est calcule sur la production HFF, comme sur la fiche papier (ex. 27/11/2026 : 207,53 g/kWh).
+INCHANGE : PPS / DPR / resume des e-mails de rapport restent bases sur la production JIRAMA (rapports officiels).
+TITRE : l'onglet affiche « CAT by Manda V5 » (le script ne remplace plus le titre par « undefined » si la version n'est pas lue ; le titre fixe de index.html sert de secours).
+FICHIERS : chef.js, index.html.
+Mise en place : remplacer le dossier, Parametres > Sauvegarde > Mettre a jour, Ctrl+F5 (vider le cache PWA si l'ancien titre reste).
+
+--- V5 (suite) : Appoint GO, arrondi avant soustraction ---
+CORRECTIF DE CALCUL : Qte appoint (litres groupe) = ARRONDI(Apres L) - ARRONDI(Avant L) (+ minutes si « En marche »). Avant, la soustraction se faisait sur les valeurs non arrondies (ex. 842,72 - 423,3 = 419,42 -> 419) alors que la fiche affichait 843 et 423 (843 - 423 = 420).
+Ex. fiche 27/11/2026, GE3, 1er appoint (arret) : 423 -> 843 = 420 L.
+Applique a : fiche d'exploitation (Qte ligne 1, Consom GO, CSP) et au formulaire Appoint (Quantite ajoutee en litres).
+Les fiches deja enregistrees : ouvrir la fiche, « Actualiser », puis « Enregistrer » pour mettre a jour les valeurs (le Chef, PPS et DPR lisent la fiche enregistree).
+FICHIERS : app.js.
+
+--- V5 (suite) : nom de l'onglet ---
+Le nom de l'onglet reste « CAT by Manda » + version, lue depuis version.js (source unique). Le titre fixe de index.html ne contient plus de numero de version : si la version n'est pas lue, l'onglet affiche « CAT by Manda » (jamais « undefined »).
+Prochaines versions : V5.1, V5.2, ... Changer seulement version.js (et le nom dans manifest.json).

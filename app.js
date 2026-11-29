@@ -361,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mins = marche ? calcDiffMinutes(apHeureAv.value, apHeureAp.value) : 0;
     apQte.textContent = (ap - av + mins).toFixed(0);
     const lv = mmToL(av), lp = mmToL(ap), ql = document.getElementById('ap-qte-l');
-    if (ql) ql.textContent = (lv !== '' && lp !== '') ? (lp - lv + mins).toFixed(0) : '-';
+    if (ql) ql.textContent = (lv !== '' && lp !== '') ? (Math.round(lp) - Math.round(lv) + mins).toFixed(0) : '-';   // V5 : on arrondit d'abord Avant et Apres en litres (comme sur la fiche papier), puis on soustrait
   }
 
   if(apAvMm) apAvMm.addEventListener('input', calcAppoint);
@@ -766,14 +766,14 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="fp-band"><div>
       <div class="fp-sub">TRANSFERT GO : CITERNE VERS CUVE 2 500 L</div>
       <table class="fp-t"><tr><th>CITERNE</th><th>PIGE AV</th><th>PIGE AP</th><th>COMPTEUR</th><th>CUVE T AV</th><th>CUVE T AP</th><th>QTÉ</th></tr>${trR}</table>
-      <div class="fp-sub">APPOINT GO GROUPE <small>(ligne 1 = litres groupe · ligne 2 = Cuve T (CT) : sert à la consommation)</small></div>
+      <div class="fp-sub">APPOINT GO GROUPE <small>(ligne 1 = litres groupe : sert à la consommation · ligne 2 = Cuve T (CT) : contrôle du stock)</small></div>
       <table class="fp-t"><tr><th rowspan="2"></th>${G.map(n => `<th colspan="3">GE${n}</th>`).join('')}</tr>
         <tr>${G.map(() => '<th>AVANT</th><th>APRES</th><th>Qté (L)</th>').join('')}</tr>${apR}</table></div>
       <div><div class="fp-sub">TRAVAUX</div><table class="fp-t"><tr><td><textarea data-k="trav" style="min-height:300px"></textarea></td></tr></table></div></div>
     <div class="fp-band"><div>${rel(1)}
       <div class="fp-sub">PRODUCTION PAR GROUPE</div>
       <table class="fp-t"><tr><th></th><th>GE1</th><th>GE2</th><th>GE3</th></tr>
-        <tr><th class="l">PRODUCTION (kWh)</th>${G.map(n => `<td>${A('p_' + n)}</td>`).join('')}</tr>
+        <tr><th class="l">PRODUCTION (kWh)<small style="display:block;font-weight:600">HFF | JIRAMA</small></th>${G.map(n => n < 3 ? `<td><div class="fp-two">${A('p_' + n)}${A('pj_' + n)}</div></td>` : `<td>${A('p_' + n)}</td>`).join('')}</tr>
         <tr><th class="l">CONSOM GO (Litres)</th>${G.map(n => `<td>${A('c_' + n)}</td>`).join('')}</tr>
         <tr><th class="l">Heures de Marche</th>${G.map(n => `<td>${A('h_' + n)}</td>`).join('')}</tr>
         <tr><th class="l">CSP ( g/kWh )</th>${G.map(n => `<td>${A('s_' + n)}</td>`).join('')}</tr>
@@ -824,8 +824,8 @@ document.addEventListener('DOMContentLoaded', () => {
     G.forEach(n => {
       const p = (g('kwh1_' + n) != null && g('kwh0_' + n) != null) ? g('kwh1_' + n) - g('kwh0_' + n) : null;        // HFF = EMCP J+1 − J
       const h = (g('hm1_' + n) != null && g('hm0_' + n) != null) ? g('hm1_' + n) - g('hm0_' + n) : null;
-      // V4.30 : Appoint GO = Appoint Go (CT) = CT AV - CT AP (ligne 2) ; si le CT n'est pas rempli, on garde la quantite litres groupe (ligne 1)
-      let q = 0; fichePage.querySelectorAll(`[data-k^="ap${n}_"][data-k$="_qL"]`).forEach(e => { const c = fNum((el(e.dataset.k.replace(/_qL$/, '_qC')) || {}).value); q += (c != null ? c : (fNum(e.value) || 0)); });
+      // V4.47 : Appoint GO = somme des Qté (L) de la ligne 1 (litres groupe), comme sur la fiche papier. La ligne 2 (Cuve T) n'intervient plus dans la consommation.
+      let q = 0; fichePage.querySelectorAll(`[data-k^="ap${n}_"][data-k$="_qL"]`).forEach(e => { q += (fNum(e.value) || 0); });
       const c = (g('niv0_' + n) != null && g('niv1_' + n) != null) ? g('niv0_' + n) + q - g('niv1_' + n) : null;      // Consom = Niveau J + Qté − Niveau J+1
       const s = (c != null && p > 0) ? c * CFG.densite / p : null;
       put('p_' + n, fmt(p)); put('c_' + n, fmt(c)); put('h_' + n, fmt(h, 0)); put('s_' + n, fmt(s, 2));
@@ -836,6 +836,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let pjN = null;
       if (n < 3 && g('jir1_' + n) != null && g('jir0_' + n) != null) pjN = (g('jir1_' + n) - g('jir0_' + n)) * (JCOEF[n - 1] ?? 1);
       else pjN = p;
+      if (n < 3) put('pj_' + n, (g('jir1_' + n) != null && g('jir0_' + n) != null) ? fmt((g('jir1_' + n) - g('jir0_' + n)) * (JCOEF[n - 1] ?? 1)) : '');   // V5 : production JIRAMA du groupe (index JIRAMA x coef), affichee a cote de la production HFF
       if (pjN != null) { tj += pjN; aJ = true; }
     });
     put('rh_prod', aP ? fmt(tp) : ''); put('rj_prod', aJ ? fmt(tj) : '');
@@ -864,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dm = String(a.duree || '').match(/^(\d+):(\d+)$/), chr = dm ? (+dm[1] + +dm[2] / 60) : 0;   // Durée (chrono MM:SS) → minitra
       const marche = a.etat === 'En marche';                                                          // en arrêt : Après − Avant seulement
       const mins = marche ? (chr > 0 ? chr : calcDiffMinutes(a.heureAv, a.heureAp)) : 0;               // en marche : + durée (chrono, sinon Heure AV → AP)
-      const qL = (apL != null && avL != null) ? (apL - avL) + mins : null;
+      const qL = (apL != null && avL != null) ? (Math.round(apL) - Math.round(avL)) + mins : null;   // V5 : Avant et Apres arrondis en litres AVANT la soustraction (ex. 842,72 -> 843 ; 423,3 -> 423 ; Qte = 420)
       const k = `ap${n}_${i + 1}_`, cA = fNum(a.avCt), cP = fNum(a.apCt);
       put(k + 'avL', fmt(avL)); put(k + 'apL', fmt(apL)); put(k + 'qL', fmt(qL));
       put(k + 'avC', a.avCt ?? ''); put(k + 'apC', a.apCt ?? ''); put(k + 'qC', (cA != null && cP != null) ? (cA - cP) : '');

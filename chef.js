@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tc: (pj != null && h > 0) ? pj / h / C.nom[n - 1] : null, csp: (c != null && pj > 0) ? c * C.dens / pj : null };
     });
     const s = k => G.reduce((a, x) => a + (x[k] || 0), 0), tp = s('pj'), tc = s('c');
-    return { G, tp, te: s('e'), tc, csp: tp > 0 ? tc * C.dens / tp : null };
+    const te = s('e'); return { G, tp, te, tc, csp: tp > 0 ? tc * C.dens / tp : null, cspH: te > 0 ? tc * C.dens / te : null };   // V5 : te / cspH = production et CSP HFF (comme la fiche) ; tp / csp = base JIRAMA (PPS/DPR)
   }
   const getFiche = d => db.fiches.where('date').equals(d).first();
   const prevDay = d => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - 1); return iso(x); };
@@ -68,17 +68,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const ct = ap.concat(tr).filter(x => num(x.apCt) != null).sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.id - b.id).pop(), cuve = ct ? num(ct.apCt) : null;
       const stock = (cuve || 0) + G.reduce((s, x) => s + (x.niv || 0), 0), low = sg != null && (stock < sg || G.some(x => x.niv != null && x.niv < sg));
       const fiches = (await db.fiches.toArray()).sort((a, b) => a.date.localeCompare(b.date)), ym = td.slice(0, 7), mo = fiches.filter(x => x.date.slice(0, 7) === ym).map(x => calc(x.vals));
-      const day = fiches.find(x => x.date === ficheDay()), kd = day ? calc(day.vals) : null, tpM = mo.reduce((s, k) => s + (k.tp || 0), 0), tcM = mo.reduce((s, k) => s + (k.tc || 0), 0);
+      const day = fiches.find(x => x.date === ficheDay()), kd = day ? calc(day.vals) : null, tpM = mo.reduce((s, k) => s + (k.te || 0), 0), tcM = mo.reduce((s, k) => s + (k.tc || 0), 0);
       const last14 = fiches.slice(-14).map(x => ({ d: x.date.slice(8), k: calc(x.vals) }));
-      const bars = (key, unit) => { const mx = Math.max(1, ...last14.map(w => w.k[key] || 0)); return `<div class="cd-card"><div class="cd-row"><b>${key === 'tp' ? 'Production' : 'Consommation'} — 14 jours</b><small>${unit}</small></div><div class="cd-bars">${last14.length ? last14.map(w => `<div><span style="height:${Math.max(4, Math.round((w.k[key] || 0) / mx * 100))}%"></span><small>${w.d}</small></div>`).join('') : '<small>Aucune donnée.</small>'}</div></div>`; };
+      const bars = (key, unit) => { const mx = Math.max(1, ...last14.map(w => w.k[key] || 0)); return `<div class="cd-card"><div class="cd-row"><b>${key === 'te' ? 'Production' : 'Consommation'} — 14 jours</b><small>${unit}</small></div><div class="cd-bars">${last14.length ? last14.map(w => `<div><span style="height:${Math.max(4, Math.round((w.k[key] || 0) / mx * 100))}%"></span><small>${w.d}</small></div>`).join('') : '<small>Aucune donnée.</small>'}</div></div>`; };
       const al = (await db.alertes.toArray()).sort((a, b) => b.ts - a.ts).slice(0, 8), cs = (await db.consignes.toArray()).sort((a, b) => b.ts - a.ts).slice(0, 5);
       const fdt = t => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       return `<div class="cd-card"><b>État des groupes</b>${G.map(x => `<div class="cd-row"><span>${x.g} <small>· ${esc(x.vu)}${x.niv != null ? ' · ' + f(x.niv) + ' L' : ''}</small></span><span class="chef-b chef-${x.cls}">${x.etat}</span></div>`).join('')}</div>
         <div class="cd-card"><div class="cd-row"><b>Stock gasoil</b><span class="chef-b chef-${low ? 'retournee' : 'validee'}">${low ? 'Seuil bas' : 'OK'}</span></div>
         <div class="cd-big"><b>${f(stock)} <i>L</i></b><span>Cuve T${cuve != null ? ' ' + f(cuve) : ' —'} + groupes${sg != null ? ' · seuil ' + sg + ' L' : ''}${cap ? ' · cuve ' + Math.round((cuve || 0) / cap * 100) + ' %' : ''}</span></div></div>
-        <div class="cd-grid"><div class="cd-tile"><b>${kd ? f(kd.tp) : '-'}</b><small>kWh du jour</small></div><div class="cd-tile"><b>${f(tpM)}</b><small>kWh du mois</small></div>
-        <div class="cd-tile"><b>${tpM > 0 ? f(tcM * C.dens / tpM, 1) : '-'}</b><small>CSP moyenne (g/kWh)</small></div><div class="cd-tile"><b>${kd && kd.tc > 0 ? f(kd.tp / kd.tc, 2) : '-'}</b><small>Rendement (kWh/L)</small></div></div>
-        ${bars('tp', 'kWh')}${bars('tc', 'L')}
+        <div class="cd-grid"><div class="cd-tile"><b>${kd ? f(kd.te) : '-'}</b><small>kWh du jour</small></div><div class="cd-tile"><b>${f(tpM)}</b><small>kWh du mois</small></div>
+        <div class="cd-tile"><b>${tpM > 0 ? f(tcM * C.dens / tpM, 1) : '-'}</b><small>CSP moyenne (g/kWh)</small></div><div class="cd-tile"><b>${kd && kd.tc > 0 ? f(kd.te / kd.tc, 2) : '-'}</b><small>Rendement (kWh/L)</small></div></div>
+        ${bars('te', 'kWh')}${bars('tc', 'L')}
         <div class="cd-card"><b>Fil d'alertes</b>${cs.map(c => `<div class="cd-msg" style="margin:6px 0"><b>Consigne</b> · ${fdt(c.ts)}<br>${esc(c.texte)} <button class="btn btn-black" data-cdel="${c.id}" style="padding:2px 8px">×</button></div>`).join('')}
         ${al.length ? al.map(x => `<div class="cd-row" style="align-items:flex-start"><span><b>${esc(x.groupe || '')}</b> <small>${fdt(x.ts)}${x.par ? ' · ' + esc(x.par) : ''}</small><br>${esc(x.texte)}</span></div>`).join('') : '<small>Aucune alerte remontée.</small>'}
         <label>Publier une consigne prioritaire</label><textarea id="kg-txt" rows="2"></textarea><div class="chef-actions"><button class="btn btn-yellow" data-act="consigne">Publier</button></div></div>`;
@@ -90,14 +90,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const all = await db.fiches.toArray(), att = all.filter(x => (x.statut || 'soumise') === 'soumise').length;
     const k = fi ? calc(fi.vals) : null, kp = pv ? calc(pv.vals) : null, al = [];
     if (!fi) al.push('La fiche du ' + d + " n'est pas encore enregistrée.");
-    if (k && k.csp > C.cspMax) al.push('CSP élevé : ' + f(k.csp) + ' g/kWh (seuil ' + C.cspMax + ').');
+    if (k && k.cspH > C.cspMax) al.push('CSP élevé : ' + f(k.cspH) + ' g/kWh (seuil ' + C.cspMax + ').');
     if (att) al.push(att + ' fiche(s) en attente de validation.');
     try { if (window.CATsb) { const r = await window.CATsb.from('profiles').select('id', { count: 'exact', head: true }).eq('approved', false); if (r.count) al.push(r.count + ' compte(s) en attente de validation (onglet Compte).'); } } catch (e) {}
     const stk = fi ? ['pgT_ap'].map(x => num(fi.vals[x])) : [];
-    const week = all.slice().sort((x, y) => x.date.localeCompare(y.date)).slice(-7).map(x => ({ d: x.date.slice(8), v: calc(x.vals).tp || 0 })), mx = Math.max(1, ...week.map(w => w.v));
+    const week = all.slice().sort((x, y) => x.date.localeCompare(y.date)).slice(-7).map(x => ({ d: x.date.slice(8), v: calc(x.vals).te || 0 })), mx = Math.max(1, ...week.map(w => w.v));
     const prof = JSON.parse(localStorage.getItem('catProf') || '{}'), im = (window.CATavatarGet && window.CATavatarGet()) || '', h = new Date().getHours();
     const tile = (ic, lab, val, dl) => `<div class="cd-tile"><span class="cd-ic">${I(ic, 20)}</span><b>${val}</b><small>${lab}</small>${dl || ''}</div>`;
-    const hide = localStorage.getItem('catHideProd') === '1', prodTxt = k ? f(k.tp) : '-';
+    const hide = localStorage.getItem('catHideProd') === '1', prodTxt = k ? f(k.te) : '-';
     const rays = [-72, -36, 0, 36, 72, 108].map((r, i) => `<rect x="-8" y="-70" width="16" height="44" rx="8" fill="url(#bnG${i % 2})" opacity="${i % 2 ? .75 : .9}" transform="rotate(${r})"/>`).join('');
     return `<div class="cd-hero"><div class="hc-top"><div class="cd-av hc-ic" data-profile="1" role="button" aria-label="Mon profil" style="cursor:pointer;${im ? `background-image:url(${im})` : ''}">${im ? '' : esc(String(prof.nom || 'C').slice(0, 1).toUpperCase())}</div>
         <div class="hc-t"><b>${h < 18 ? 'Bonjour' : 'Bonsoir'} ${esc(prof.nom || 'Chef')}</b><span>Fiche du ${d}</span></div>
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="cd-banner"><div class="bn-txt"><div><b>CAT by Manda</b><p>VOTRE SUIVI D'EXPLOITATION<br>À CHAQUE INSTANT</p></div><div class="bn-foot"><img src="logo-cat.png" alt=""><small>Mahanoro Power System<br>Henri Fraise Fils &amp; Cie</small></div></div>
         <svg class="bn-rays" viewBox="0 0 170 150" aria-hidden="true"><defs><linearGradient id="bnG0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC20E"/><stop offset="1" stop-color="#FF7A59"/></linearGradient><linearGradient id="bnG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DE3FF"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient><clipPath id="bnClip"><circle cx="0" cy="0" r="33"/></clipPath></defs>
           <g transform="translate(100 76)">${rays}<circle r="37" fill="#fff"/><image href="logo-cat.png" x="-33" y="-33" width="66" height="66" clip-path="url(#bnClip)" preserveAspectRatio="xMidYMid slice"/></g></svg></div>
-      <div class="cd-grid">${tile('fuel', 'Consommation (L)', k ? f(k.tc) : '-', k && kp ? delta(k.tc, kp.tc) : '')}${tile('calc', 'CSP (g/kWh)', k ? f(k.csp) : '-', k && kp ? delta(k.csp, kp.csp) : '')}
+      <div class="cd-grid">${tile('fuel', 'Consommation (L)', k ? f(k.tc) : '-', k && kp ? delta(k.tc, kp.tc) : '')}${tile('calc', 'CSP (g/kWh)', k ? f(k.cspH) : '-', k && kp ? delta(k.cspH, kp.cspH) : '')}
         ${tile('alert', 'Pointe jour (kW)', fi ? esc(fi.vals.pt_j || '-') : '-')}${tile('alert', 'Pointe nuit (kW)', fi ? esc(fi.vals.pt_n || '-') : '-')}</div>
       <div class="cd-card"><div class="cd-row"><b>Production — 7 derniers jours</b><small>kWh</small></div>
         <div class="cd-bars">${week.length ? week.map(w => `<div><span style="height:${Math.max(4, Math.round(w.v / mx * 100))}%"></span><small>${w.d}</small></div>`).join('') : '<small>Aucune donnée.</small>'}</div></div>
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function vCard(r) {
     const k = calc(r.vals), st = r.statut || 'soumise';
     return `<div class="chef-card"><div class="chef-row"><b>${frDate(r.date)}</b>${badge(st)}</div>
-        <div class="chef-stats"><div><b>${f(k.tp)}</b><small>kWh produits</small></div><div><b>${f(k.tc)}</b><small>L consommés</small></div><div><b>${f(k.csp)}</b><small>g/kWh CSP</small></div></div>${r.note ? `<div class="chef-note">${esc(r.note)}</div>` : ''}
+        <div class="chef-stats"><div><b>${f(k.te)}</b><small>kWh produits</small></div><div><b>${f(k.tc)}</b><small>L consommés</small></div><div><b>${f(k.cspH)}</b><small>g/kWh CSP</small></div></div>${r.note ? `<div class="chef-note">${esc(r.note)}</div>` : ''}
         <div class="chef-actions"><button class="btn btn-black" data-open="${r.date}">Ouvrir</button>
         <button class="btn btn-yellow" data-st="validee" data-id="${r.id}">${I('check', 16)} Valider</button>
         <button class="btn btn-black" data-st="retournee" data-id="${r.id}">Retourner</button></div></div>`;
@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cc = [1, 2, 3].map(n => {
       const a = g('niv0_' + n), b = g('niv1_' + n);
       if (a == null || b == null) return g('c_' + n);
-      let q = 0; Object.keys(v).forEach(k => { if (new RegExp('^ap' + n + '_\\d+_qL$').test(k)) { const c = num(v[k.replace(/_qL$/, '_qC')]); q += (c != null ? c : (num(v[k]) || 0)); } });   // V4.30 : Appoint Go (CT) = CT AV - CT AP, sinon litres groupe
+      let q = 0; Object.keys(v).forEach(k => { if (new RegExp('^ap' + n + '_\\d+_qL$').test(k)) q += (num(v[k]) || 0); });   // V4.47 : Appoint GO = somme des Qté (L) ligne 1 (litres groupe), comme la fiche papier
       return a + q - b;      // NIVEAU GO (J) + Qté − NIVEAU GO (J+1)
     });
     const totC = cc.reduce((s, x) => s + (x || 0), 0);

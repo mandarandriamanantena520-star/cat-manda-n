@@ -601,7 +601,7 @@
     </button>
   </nav>
 
-  <script>document.title="CAT by Manda";document.querySelectorAll(".app-ver").forEach(function(e){e.textContent=self.APP_VERSION})</script>
+  <script>(function(){var v=self.APP_VERSION;if(!v||v==="undefined")return;document.title="CAT by Manda "+v;document.querySelectorAll(".app-ver").forEach(function(e){e.textContent=v})})()</script>
   <script src="i18n.js"></script>
   <script src="icons.js"></script>
   <script src="app.js"></script>

@@ -788,3 +788,8 @@ body[data-role="agent"] [onclick*="page-messages"]{display:none!important}
 .jg-table th, .jg-table td { padding: 6px 8px; }
 .jg-table tbody th { position: sticky; left: 0; background: var(--surface-2); }
 .jg-table td.jg-hit, .jg-table tr.jg-row-hit th { background: var(--secondary-soft); font-weight: 800; }
+
+/* V5 : production par groupe HFF | JIRAMA */
+.fp-t .fp-two{display:flex}
+.fp-t .fp-two input{width:50%}
+.fp-t .fp-two input+input{border-left:1px solid #000 !important}
