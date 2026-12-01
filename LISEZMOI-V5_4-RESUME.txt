@@ -1,0 +1,2 @@
+CAT by Manda V5.4 — Réparations PWA hors ligne, titre/version cohérent et réception des réponses externes par Gmail API.
+Configuration obligatoire : suivre LISEZMOI-V5_4.txt et redéployer les Edge Functions Supabase rapid-processor et gmail-inbox avec les secrets Gmail/OAuth.

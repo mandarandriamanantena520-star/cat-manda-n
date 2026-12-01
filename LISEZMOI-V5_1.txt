@@ -1,0 +1,6 @@
+CAT by Manda V5.1 - DPR
+1) CONSOM GO = NIVEAU GO 06h J + Qte Appt CT (Cuve T, ligne 2 des appoints) - NIVEAU GO 06h J+1 (fiche, DPR, PPS, Chef). Si CT AV/AP manquant sur un appoint : on prend la Qte (L) ligne 1 de cet appoint.
+2) Lube Oil Consumption (DPR + PPS) = somme des Quantites des travaux « Appoint d'huile » du jour, par groupe. Sinon : valeur des Complements du Chef.
+3) AUX (fiche) -> DPR comme l Excel : End = AUX fiche d hier ; Aux. Power consumption = AUX fiche du jour ; percentage = difference (kWh) ; for the month = AUX du jour - AUX de depart du mois.
+FICHIERS : app.js, chef.js. Mise en place : remplacer, Parametres > Sauvegarde > Mettre a jour, Ctrl+F5. Fiches deja enregistrees : Actualiser puis Enregistrer.
+4) Heures de marche : index HM arrondis avant la soustraction (X1/X2 corriges, ex. GE2 22388-22375 = 13).

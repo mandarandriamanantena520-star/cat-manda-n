@@ -1,0 +1,6 @@
+CAT by Manda V5.2 - MESSAGERIE TYPE WHATSAPP
+INTERFACE : liste de conversations (photo, nom, dernier message, heure, pastille non lus, recherche) ; conversation en bulles (vert = moi, blanc = autre), separateurs de date, coches (horloge / envoye / vu en bleu entre Chefs) ; bouton + pour ecrire a un ou plusieurs contacts (groupe) ou a une adresse e-mail.
+FICHIERS : bouton trombone -> Galerie, Appareil photo, Document, Rapport DPR/PPS. PLUSIEURS fichiers par message (10 max, 8 Mo au total ; les photos sont reduites automatiquement). Images en miniatures (touche = plein ecran + telecharger), autres fichiers en cartes.
+ACTIONS : appui long (ou clic droit) sur un message = selection -> Supprimer (pour moi / pour tout le monde) ou Infos (etat d'envoi + qui a lu).
+MOTEUR INCHANGE : chaque message part par e-mail (Gmail via la fonction send-mail), hors ligne = envoi au retour du reseau, anciens messages conserves (regroupes par contact).
+FICHIERS MODIFIES : messenger.js, style.css, serveur-email/send-mail.ts (a REDEPLOYER dans Supabase : 10 pieces jointes de tout type).

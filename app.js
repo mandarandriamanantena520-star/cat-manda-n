@@ -823,10 +823,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let tp = 0, tc = 0, tj = 0, aP = false, aC = false, aJ = false;
     G.forEach(n => {
       const p = (g('kwh1_' + n) != null && g('kwh0_' + n) != null) ? g('kwh1_' + n) - g('kwh0_' + n) : null;        // HFF = EMCP J+1 − J
-      const h = (g('hm1_' + n) != null && g('hm0_' + n) != null) ? g('hm1_' + n) - g('hm0_' + n) : null;
+      const h = (g('hm1_' + n) != null && g('hm0_' + n) != null) ? Math.round(g('hm1_' + n)) - Math.round(g('hm0_' + n)) : null;   // V5.1 : index HM arrondis AVANT la soustraction (comme le DPR : 22388 - 22375 = 13)
       // V4.47 : Appoint GO = somme des Qté (L) de la ligne 1 (litres groupe), comme sur la fiche papier. La ligne 2 (Cuve T) n'intervient plus dans la consommation.
-      let q = 0; fichePage.querySelectorAll(`[data-k^="ap${n}_"][data-k$="_qL"]`).forEach(e => { q += (fNum(e.value) || 0); });
-      const c = (g('niv0_' + n) != null && g('niv1_' + n) != null) ? g('niv0_' + n) + q - g('niv1_' + n) : null;      // Consom = Niveau J + Qté − Niveau J+1
+      let q = 0; fichePage.querySelectorAll(`[data-k^="ap${n}_"][data-k$="_qC"]`).forEach(e => { const m = /^ap\d_(\d+)_qC$/.exec(e.dataset.k), c = fNum(e.value), l = m ? fNum((el(`ap${n}_${m[1]}_qL`) || {}).value) : null; q += (c != null ? c : (l || 0)); });   // V5.1 : Qté Appt CT (Cuve T, ligne 2) ; si CT AV/AP manquant -> Qté (L) ligne 1
+      const c = (g('niv0_' + n) != null && g('niv1_' + n) != null) ? g('niv0_' + n) + q - g('niv1_' + n) : null;      // V5.1 : Consom = NIVEAU GO 06h J + Qté Appt CT (Cuve T) − NIVEAU GO 06h J+1
       const s = (c != null && p > 0) ? c * CFG.densite / p : null;
       put('p_' + n, fmt(p)); put('c_' + n, fmt(c)); put('h_' + n, fmt(h, 0)); put('s_' + n, fmt(s, 2));
       if (p != null) { tp += p; aP = true; }
@@ -868,7 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const qL = (apL != null && avL != null) ? (Math.round(apL) - Math.round(avL)) + mins : null;   // V5 : Avant et Apres arrondis en litres AVANT la soustraction (ex. 842,72 -> 843 ; 423,3 -> 423 ; Qte = 420)
       const k = `ap${n}_${i + 1}_`, cA = fNum(a.avCt), cP = fNum(a.apCt);
       put(k + 'avL', fmt(avL)); put(k + 'apL', fmt(apL)); put(k + 'qL', fmt(qL));
-      put(k + 'avC', a.avCt ?? ''); put(k + 'apC', a.apCt ?? ''); put(k + 'qC', (cA != null && cP != null) ? (cA - cP) : '');
+      put(k + 'avC', a.avCt ?? ''); put(k + 'apC', a.apCt ?? ''); put(k + 'qC', (cA != null && cP != null) ? Math.round((cA - cP) * 100) / 100 : '');
     }));
     // Transfert (citerne iza, pige, compteur, cuve T)
     D.trs.forEach((t, i) => { const k = 'tr' + (i + 1) + '_'; put(k + 'cit', t.citerne || '—'); put(k + 'pav', t.pigeAv ?? ''); put(k + 'pap', t.pigeAp ?? ''); put(k + 'cpt', t.compteurValeur ?? ''); put(k + 'cav', t.avCt ?? ''); put(k + 'cap', t.apCt ?? ''); put(k + 'qte', t.qte ?? ''); });
@@ -1567,7 +1567,7 @@ document.addEventListener('DOMContentLoaded', () => {
       b.querySelector('button').onclick = () => worker.postMessage('SKIP_WAITING');
       document.body.appendChild(b);
     };
-    navigator.serviceWorker.register('./sw.js').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(window.APP_VERSION || 'V5.4')).then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

@@ -1,0 +1,110 @@
+CAT BY MANDA V5.4 — CORRECTIONS OFFLINE, VERSION ET GMAIL BIDIRECTIONNEL
+==========================================================================
+
+CE QUI EST CORRIGÉ DANS LES FICHIERS
+-----------------------------------
+1) MODE HORS LIGNE : version.js était vide dans V5.3. Or sw.js appelait
+   APP_VERSION.toLowerCase() pendant l'installation du Service Worker. Le Service
+   Worker échouait donc à s'installer et les fichiers de l'application n'étaient
+   pas mis en cache. V5.4 définit APP_VERSION, prépare un cache versionné, met en
+   cache les fichiers locaux et les bibliothèques Dexie/Supabase des CDN lorsqu'une
+   connexion est disponible, puis sert les fichiers déjà enregistrés hors ligne.
+   Le nom de cache est propre à CAT by Manda : les autres caches du navigateur ne
+   sont plus supprimés.
+
+2) NOM / VERSION : le titre de l'onglet devient « CAT by Manda V5.4 ». Le manifeste
+   PWA utilise « CAT by Manda V5.4 » et le nom court « CAT Manda ».
+
+3) RÉPONSES E-MAIL EXTERNES : le serveur d'envoi utilise GMAIL_REPLY_TO ou GMAIL_USER
+   comme Reply-To. Cette adresse doit être exactement la boîte Gmail que gmail-inbox
+   lit ensuite. La fonction gmail-inbox ne recherche que les messages entrants
+   adressés à cette boîte. L'application interroge ensuite la fonction au démarrage,
+   à l'ouverture de Messages, au retour du réseau et environ chaque minute.
+
+IMPORTANT : le code ne peut pas créer à votre place les identifiants Google OAuth,
+les secrets Supabase ou déployer les Edge Functions. Les étapes ci-dessous sont
+obligatoires pour la réception d'e-mails externes.
+
+A. DÉPLOYER LE SERVEUR D'ENVOI (Edge Function existante)
+---------------------------------------------------------
+1. Ouvrir Supabase > votre projet > Edge Functions.
+2. Repérer la fonction dont le nom correspond à config.js : mailFn = « rapid-processor ».
+   Garder ce nom de fonction (ne pas en créer une autre avec un nom différent).
+3. Ouvrir son code et remplacer le contenu par serveur-email/send-mail.ts de V5.4.
+4. Dans les réglages de cette fonction, désactiver « Verify JWT » si le code du projet
+   utilise la validation manuelle du jeton comme ici. Puis Deploy.
+5. Dans Edge Functions > Secrets, vérifier que ces secrets existent :
+      GMAIL_USER          = adresse Gmail qui envoie ET reçoit les réponses
+      GMAIL_APP_PASSWORD  = mot de passe d'application Gmail (16 caractères, sans espaces)
+      GMAIL_REPLY_TO      = même adresse que GMAIL_USER (recommandé)
+   Ne jamais placer ces secrets dans config.js ni dans les fichiers du site.
+
+B. ACTIVER GMAIL API ET CRÉER L'AUTORISATION OAUTH
+-------------------------------------------------
+1. Ouvrir Google Cloud Console avec le même compte Google que GMAIL_USER.
+2. Créer/sélectionner un projet Google Cloud et activer « Gmail API ».
+3. Configurer l'écran de consentement OAuth. Si l'application reste en mode test,
+   ajouter le compte GMAIL_USER comme utilisateur test.
+4. Créer un identifiant OAuth 2.0 de type « Web application » et conserver le Client ID
+   et le Client Secret. Ne les mettre que dans Supabase Secrets.
+5. Ouvrir OAuth 2.0 Playground : https://developers.google.com/oauthplayground/ .
+   Dans les paramètres (icône engrenage), activer « Use your own OAuth credentials »
+   et saisir le Client ID et le Client Secret créés à l'étape précédente.
+6. Dans la liste des scopes, utiliser exactement :
+      https://www.googleapis.com/auth/gmail.readonly
+   Autoriser l'accès avec le compte GMAIL_USER, puis échanger le code contre les jetons.
+   Copier le refresh token retourné. Il s'agit d'un secret : ne pas le partager.
+7. Ajouter ces secrets à Supabase > Edge Functions > Secrets :
+      GOOGLE_OAUTH_CLIENT_ID      = Client ID OAuth
+      GOOGLE_OAUTH_CLIENT_SECRET  = Client Secret OAuth
+      GOOGLE_REFRESH_TOKEN        = refresh token obtenu
+      GMAIL_USER                  = la même adresse Gmail
+
+C. DÉPLOYER LA FONCTION DE RÉCEPTION
+------------------------------------
+1. Supabase > Edge Functions > Deploy a new function > Via Editor.
+2. Nom exact : gmail-inbox.
+3. Coller tout le fichier serveur-email/gmail-inbox.ts.
+4. Désactiver « Verify JWT » (la fonction vérifie elle-même la session et le rôle Chef).
+5. Deploy.
+
+D. TEST DE BOUT EN BOUT
+-----------------------
+1. Publier tous les fichiers du dossier CAT-by-Manda sur le site (remplacer les anciens).
+2. Ouvrir l'application AVEC Internet une première fois et attendre que la nouvelle
+   version V5.4 soit activée. Accepter « Mettre à jour » si la bannière apparaît.
+3. Recharger une fois l'application. Vérifier que le titre indique « CAT by Manda V5.4 ».
+4. Dans CAT, envoyer un e-mail à une adresse externe.
+5. Depuis cette adresse externe, faire « Répondre » au mail reçu (ne pas écrire un
+   nouveau mail séparé). La réponse doit être adressée à GMAIL_USER / GMAIL_REPLY_TO.
+6. Laisser CAT ouvert et connecté comme Chef ; la réponse devrait apparaître dans
+   Messages après le prochain cycle de synchronisation (environ une minute), ou
+   lorsque Messages est rouvert.
+7. Pour tester le mode hors ligne : après l'étape 2, ouvrir CAT une fois, fermer
+   complètement le navigateur/l'application, couper Internet, puis ouvrir CAT à
+   nouveau depuis la même adresse/PWA sur le même appareil.
+
+POINTS À CONNAÎTRE
+------------------
+- Le mode hors ligne fonctionne après une première ouverture en ligne qui a installé
+  le Service Worker et mis les fichiers en cache. Une toute première visite sans
+  Internet ne peut pas télécharger l'application.
+- Les e-mails reçus sont synchronisés depuis la boîte Gmail configurée dans GMAIL_USER.
+  L'application doit être ouverte/connectée pour lancer le polling périodique ; ce
+  système n'est pas une notification push serveur en arrière-plan.
+- La réception actuelle importe le texte du mail. Les pièces jointes reçues depuis
+  Gmail ne sont pas encore téléchargées dans CAT ; les pièces jointes envoyées par
+  CAT restent prises en charge.
+- Si la réponse reste uniquement dans Gmail, vérifier en priorité :
+  (a) GMAIL_REPLY_TO = GMAIL_USER ; (b) la nouvelle version de rapid-processor a été
+  redéployée ; (c) gmail-inbox existe et a été redéployée ; (d) les quatre secrets
+  OAuth sont exacts ; (e) le consentement OAuth a été accordé au compte GMAIL_USER.
+- Ne pas supprimer les données du navigateur / IndexedDB pour résoudre un problème
+  de cache : cela risquerait d'effacer les données locales non synchronisées.
+
+Le compte GMAIL_USER devrait être une boîte dédiée à CAT by Manda, car la fonction
+gmail-inbox importe les messages externes reçus dans cette boîte. Éviter d’utiliser
+une boîte personnelle contenant des messages privés.
+
+Aucune clé secrète ni aucun jeton OAuth ne doit être envoyé dans une conversation,
+une capture d'écran ou un fichier public.

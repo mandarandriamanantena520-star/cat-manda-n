@@ -1,0 +1,3 @@
+Cette archive a été corrigée et évoluée vers CAT by Manda V5.4.
+Pour les correctifs du mode hors ligne, du titre/version et de la réception des réponses Gmail externes, lire LISEZMOI-V5_4.txt.
+La réception Gmail nécessite toujours le déploiement des Edge Functions Supabase et la configuration Google OAuth décrits dans ce guide.
