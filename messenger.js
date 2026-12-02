@@ -1,4 +1,4 @@
-// Messagerie CAT V5.4 : interface Gmail, synchronisation des e-mails internes et réponses Gmail externes,
+// Messagerie CAT V5.5 : interface Gmail, synchronisation des e-mails internes et réponses Gmail externes,
 // moteur inchangé : chaque message part par e-mail (Supabase Edge Function « send-mail » / Gmail), accusés de lecture entre Chefs,
 // suppression (pour moi / pour tout le monde), pièces jointes DPR / PPS.
 document.addEventListener('DOMContentLoaded', () => {
@@ -363,7 +363,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!window.CATreport) return err('Rapports indisponibles.');
     const r = await window.CATreport(type, date);
     if (!r) return err('Aucune fiche enregistrée à la date du ' + date + '.');
-    P.att = { type, date, name: type + '_MAHANORO_' + date + '.pdf', html: r.html, summary: r.summary };
+    const ext = window.CATextPdf ? await window.CATextPdf(type, date) : null;
+    if (ext && ext.data) { P.att = null; P.files = P.files.filter(x => x.name !== ext.name); P.files.push({ name: ext.name, type: 'application/pdf', size: ext.size || Math.round(ext.data.length * 0.75), data: ext.data }); toast('PDF externe ' + type + ' joint'); }
+    else P.att = { type, date, name: type + '_MAHANORO_' + date + '.pdf', html: r.html, summary: r.summary };
     const T = r.tpl, t = $('waT');
     if (!P.subject) P.subject = T ? T.subject : type + ' MAHANORO ' + date;
     if (t && !t.value.trim()) { t.value = T ? T.text : 'Bonjour,\n\nVeuillez trouver ci-joint le ' + type + ' de la centrale de Mahanoro du ' + date + '.\n\n' + r.summary + '\n\nCordialement,\n' + myName(); t.dispatchEvent(new Event('input')); }
@@ -465,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await db.messages.update(row.id, { state: 'sent', err: '', sentAt: Date.now() });
     } catch (e) {
       let msg = String((e && e.message) || e);
-      if (/not found|404|Failed to send a request|FunctionsFetchError|FunctionsRelayError/i.test(msg)) msg = 'Le serveur d\'envoi e-mail n\'est pas encore installé (voir serveur-email/LISEZ-MOI.txt).';
+      if (/not found|404|Failed to send a request|FunctionsFetchError|FunctionsRelayError|Failed to fetch|NetworkError/i.test(msg)) msg = 'Serveur d\'envoi e-mail injoignable : vérifiez Internet, ou déployez la fonction « ' + ((window.CAT_CFG && window.CAT_CFG.mailFn) || 'send-mail') + ' » (voir serveur-email/LISEZ-MOI.txt).';
       await db.messages.update(row.id, { state: 'failed', err: msg });
     }
     inflight.delete(mid); await load(); render(); if (chat) paintChat(true);
@@ -480,10 +482,14 @@ document.addEventListener('DOMContentLoaded', () => {
     inboxSyncBusy = true;
     try {
       const fn = (window.CAT_CFG && window.CAT_CFG.gmailInboxFn) || 'gmail-inbox';
-      const r = await sb.functions.invoke(fn, { body: {} });
+      // La table messages n'a pas d'index « mid » : on lit les identifiants Gmail déjà importés une seule fois.
+      const known = new Set((await db.messages.toArray()).filter(m => m && typeof m.mid === 'string' && m.mid.indexOf('gmail-') === 0).map(m => m.mid));
+      const r = await sb.functions.invoke(fn, { body: { known: [...known].map(x => x.slice(6)).slice(-300) } });
       if (r.error) {
         let msg = r.error.message || 'Synchronisation Gmail impossible.';
         try { const j = await r.error.context.json(); if (j && j.error) msg = j.error; } catch (_) {}
+        if (/Failed to send a request|FunctionsFetchError|FunctionsRelayError|NetworkError|Failed to fetch/i.test(msg)) msg = 'Fonction « ' + fn + ' » injoignable : déployez-la dans Supabase (Edge Functions, Verify JWT désactivé) ou vérifiez Internet.';
+        else if (/not found|404/i.test(msg)) msg = 'Fonction « ' + fn + ' » introuvable dans Supabase : déployez serveur-email/gmail-inbox.ts.';
         throw new Error(msg);
       }
       if (r.data && r.data.error) throw new Error(r.data.error);
@@ -491,7 +497,8 @@ document.addEventListener('DOMContentLoaded', () => {
       let added = 0;
       for (const x of incoming) {
         const mid = 'gmail-' + String(x.id || '');
-        if (mid === 'gmail-' || (await db.messages.where('mid').equals(mid).count())) continue;
+        if (mid === 'gmail-' || known.has(mid)) continue;
+        known.add(mid);
         const from = String(x.from || '').trim().toLowerCase();
         if (!RE.test(from) || FAKE.test(from)) continue;
         const row = {

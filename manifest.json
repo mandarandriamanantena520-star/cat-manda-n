@@ -1,7 +1,7 @@
 {
-  "name": "CAT by Manda V5.4",
+  "name": "CAT by Manda V5.5",
   "short_name": "CAT Manda",
-  "description": "CAT by Manda V5.4 - Gestion technique et suivi des groupes électrogènes - Henri Fraise Mahanoro",
+  "description": "CAT by Manda V5.5 - Gestion technique et suivi des groupes électrogènes - Henri Fraise Mahanoro",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

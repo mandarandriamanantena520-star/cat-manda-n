@@ -601,6 +601,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.CATficheDay = ficheDay;
   window.CATreport = async (type, date) => { const fi = await getFiche(date); if (!fi) return null; const k = calc(fi.vals);
     return { tpl: mailTpl(type, fi), html: type === 'PPS' ? await ppsHtml(fi) : await dprHtml(fi), summary: type + ' MAHANORO ' + date + '\nProduction : ' + f(k.tp) + ' kWh\nConsommation : ' + f(k.tc) + ' L\nCSP : ' + f(k.csp) + ' g/kWh' }; };
+  // V5.5 : le PDF externe ajouté dans Rapports est celui qui part par e-mail (à la place du PDF généré)
+  window.CATextPdf = async (type, date) => { const fi = await getFiche(date), f = fi && (fi.pdfs || {})[type]; return f && f.data ? { name: f.name || (type + '_' + date + '.pdf'), size: f.size || 0, data: String(f.data).split(',')[1] || '' } : null; };
   window.chefShow = render; window.addEventListener('cat-avatar', () => { const p = document.getElementById('page-chef'); if (p && p.classList.contains('active')) render(); });
   root.addEventListener('click', e => { if (e.target.closest('[data-profile]') && window.openProfile) window.openProfile(); });
   root.addEventListener('click', async e => {

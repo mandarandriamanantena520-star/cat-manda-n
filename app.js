@@ -1567,7 +1567,7 @@ document.addEventListener('DOMContentLoaded', () => {
       b.querySelector('button').onclick = () => worker.postMessage('SKIP_WAITING');
       document.body.appendChild(b);
     };
-    navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(window.APP_VERSION || 'V5.4')).then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(window.APP_VERSION || 'V5.5')).then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
