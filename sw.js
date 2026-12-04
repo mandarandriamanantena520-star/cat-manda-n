@@ -1,6 +1,6 @@
-importScripts('./version.js?v=5.5');
+importScripts('./version.js?v=5.7');
 
-const APP_VERSION = String(self.APP_VERSION || 'V5.5');
+const APP_VERSION = String(self.APP_VERSION || 'V5.7');
 const CACHE_NAME = 'cat-manda-' + APP_VERSION.toLowerCase().replace(/[^a-z0-9._-]/g, '-') ;
 const DEXIE_URL = 'https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js';
 const SUPABASE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';

@@ -442,6 +442,3 @@ body.chef-pg #page-chef .pl-t td.pl-rest { color: var(--text-muted); }
 #page-chef .pl-hist summary .chef-b { margin-left: auto; }
 #page-chef .pl-per { padding: 12px 0; border-top: 1px solid var(--border); margin-top: 8px; }
 @media (max-width: 420px) { body.chef-pg #page-chef .pl-times input[type=time] { width: 100px; } #page-chef .pl-ib.pl-txt span { display: inline; } }
-
-/* V5.5 : bouton « Ajouter un PDF » (label) lisible dans Rapports */
-body.chef-pg #page-chef label.btn-yellow { color: var(--cp-on) !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }

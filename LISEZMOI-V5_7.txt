@@ -1,0 +1,7 @@
+CAT BY MANDA V5.7 - CT SAISI A LA MAIN
+======================================
+CT AVANT / CT APRES (Appoint et Transfert) : champ numerique a saisir a la main (ex. 740, 485, 480),
+au lieu de la liste deroulante 400-2400 par pas de 5. La difference CT se calcule pendant la frappe.
+Si CT AVANT ou APRES est vide a l'enregistrement : un message demande confirmation (le DPR a besoin du CT).
+Inclus : correction V5.6 (FICHE = Appoint groupe ligne 1 ; DPR/PPS = Cuve T ligne 2).
+Mise en place : remplacer le dossier, Parametres > Sauvegarde > Mettre a jour, Ctrl+F5.

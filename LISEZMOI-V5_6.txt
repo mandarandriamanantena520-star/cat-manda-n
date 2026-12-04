@@ -1,0 +1,18 @@
+CAT BY MANDA V5.6 - CONSOMMATION GO : FICHE (ligne 1) / DPR (Cuve T)
+====================================================================
+CAUSE : depuis la V5.1, la fiche d'exploitation calculait la consommation avec la Cuve T (ligne 2),
+comme le DPR. Or la fiche papier utilise les litres mis dans le groupe (ligne 1).
+
+CORRIGE (app.js uniquement)
+FICHE  : CONSOM GO = NIVEAU GO 06h J + somme des Qte (L) ligne 1 (litres groupe) - NIVEAU GO 06h J+1
+         -> CSP et totaux de la fiche identiques aux fiches ecrites a la main.
+DPR/PPS (chef.js, inchange) : niveau 06h J + Qte Appt CT (Cuve T, ligne 2) - niveau 06h J+1,
+         comme l'Excel DPR_MHR_02_Decembre_2026 (582 / 765 / 729 = 2076 L).
+
+Verification avec les fiches papier : 01-12 = 645 / 747 / 637 = 2029 L, CSP 209,07 ;
+02-12 = 589 / 719 / 708 = 2016 L, CSP 209,32 (papier : 209,31, arrondi).
+
+Mise en place : remplacer le dossier, Parametres > Sauvegarde > Mettre a jour, Ctrl+F5.
+Fiches deja enregistrees : ouvrir la fiche (le calcul se refait tout seul), puis Enregistrer.
+ATTENTION : ne pas utiliser « Actualiser » sur une fiche dont les releves de 06h ont ete saisis a la main
+(il les efface si aucun releve proche de 06h n'existe dans la base).

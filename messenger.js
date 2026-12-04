@@ -363,9 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!window.CATreport) return err('Rapports indisponibles.');
     const r = await window.CATreport(type, date);
     if (!r) return err('Aucune fiche enregistrée à la date du ' + date + '.');
-    const ext = window.CATextPdf ? await window.CATextPdf(type, date) : null;
-    if (ext && ext.data) { P.att = null; P.files = P.files.filter(x => x.name !== ext.name); P.files.push({ name: ext.name, type: 'application/pdf', size: ext.size || Math.round(ext.data.length * 0.75), data: ext.data }); toast('PDF externe ' + type + ' joint'); }
-    else P.att = { type, date, name: type + '_MAHANORO_' + date + '.pdf', html: r.html, summary: r.summary };
+    P.att = { type, date, name: type + '_MAHANORO_' + date + '.pdf', html: r.html, summary: r.summary };
     const T = r.tpl, t = $('waT');
     if (!P.subject) P.subject = T ? T.subject : type + ' MAHANORO ' + date;
     if (t && !t.value.trim()) { t.value = T ? T.text : 'Bonjour,\n\nVeuillez trouver ci-joint le ' + type + ' de la centrale de Mahanoro du ' + date + '.\n\n' + r.summary + '\n\nCordialement,\n' + myName(); t.dispatchEvent(new Event('input')); }

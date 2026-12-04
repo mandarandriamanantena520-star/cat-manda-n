@@ -1,0 +1,163 @@
+
+/* =========================================================
+   CAT BY MANDA V5.7 — ERGONOMIE GRAND ÉCRAN (ESPACE AGENT)
+   Mobile layout remains unchanged.
+   ========================================================= */
+@media (min-width: 1024px) {
+  :root { --agent-sidebar: 284px; }
+  body { padding-bottom: 28px; background-attachment: fixed; }
+  header {
+    max-width: none; width: calc(100% - var(--agent-sidebar));
+    margin: 0 0 0 var(--agent-sidebar); padding: 13px 34px;
+    min-height: 76px; border-radius: 0; position: sticky; top: 0;
+    justify-content: flex-start; gap: 20px;
+  }
+  .hd-burger { display: none !important; }
+  .header-brand { width: auto; flex: 1; justify-content: flex-start; gap: 14px; }
+  .hd-logo { width: 42px; height: 42px; object-fit: contain; }
+  .brand-title { font-size: 23px; text-align: left; }
+  .header-actions { position: static; margin-left: auto; }
+  .container {
+    width: calc(100% - var(--agent-sidebar)); max-width: none;
+    margin: 0 0 0 var(--agent-sidebar); padding: 28px clamp(24px, 3vw, 52px) 44px;
+  }
+  .side-menu {
+    width: var(--agent-sidebar); max-width: none; transform: translateX(0) !important;
+    top: 0; bottom: 0; border-right: 1px solid var(--border);
+    box-shadow: 5px 0 24px rgba(15,23,42,.07); z-index: 150;
+  }
+  .side-menu-overlay { display: none !important; }
+  .side-menu-header { padding: 22px 22px 18px; min-height: 76px; }
+  .side-menu-header h3 { font-size: 17px; letter-spacing: .02em; }
+  .side-menu-close { display: none; }
+  .side-menu-body { padding: 18px 14px 24px; gap: 5px; }
+  .side-menu-item { padding: 12px 14px; min-height: 46px; font-size: 14px; border-radius: 11px; }
+  .menu-search { margin: 0 3px 12px; }
+  .bottom-nav { display: none !important; }
+
+  .page.active { min-width: 0; }
+  .card {
+    border-radius: 17px; padding: clamp(20px, 2vw, 30px);
+    margin-bottom: 22px; box-shadow: 0 3px 14px rgba(15,23,42,.045);
+  }
+  .card:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(15,23,42,.075); }
+  .card h2 { font-size: 19px; margin-bottom: 22px; }
+  label { font-size: 11px; letter-spacing: .55px; }
+  input, select, textarea { min-height: 44px; padding: 11px 13px; font-size: 14px; }
+  textarea { min-height: 110px; }
+  .btn { min-height: 42px; padding: 11px 18px; font-size: 14px; }
+  .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .sec { margin-top: 28px; padding: 12px 17px; }
+  .table-responsive { max-height: min(52vh, 560px); }
+  table { font-size: 13px; }
+  th, td { padding: 12px 14px; }
+
+  /* Formulaires de saisie : largeur lisible et champs bien répartis */
+  #page-releve.active, #page-passation.active, #page-travaux.active,
+  #page-jauge.active, #page-calendrier.active {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start; gap: 22px;
+  }
+  #page-releve > .card, #page-passation > .card, #page-travaux > .card,
+  #page-jauge > .card, #page-calendrier > .card { min-width: 0; margin: 0; }
+  #page-releve > .card:first-child, #page-passation > .card:first-child,
+  #page-travaux > .card:first-child, #page-jauge > .card:first-child,
+  #page-calendrier > .card:first-child { grid-column: 1 / -1; }
+  #page-releve .table-responsive, #page-passation .table-responsive,
+  #page-travaux .table-responsive { max-height: 420px; }
+  #page-fiche.active, #page-chef.active, #page-messages.active { width: 100%; min-width: 0; }
+
+  /* Calendrier et fiches larges */
+  #page-calendrier .calendar-wrap, #page-calendrier .cal-container { min-width: 0; }
+  #page-calendrier table { min-width: 680px; }
+  .fiche-page { overflow-x: auto; }
+  #page-fiche .card { min-width: 0; }
+
+  /* Modales adaptées à l'écran */
+  .modal { width: min(760px, calc(100vw - 64px)); max-width: 760px; max-height: 88vh; }
+  .modal-body { max-height: calc(88vh - 100px); overflow: auto; }
+}
+@media (min-width: 1440px) {
+  :root { --agent-sidebar: 300px; }
+  .container { padding-left: 44px; padding-right: 44px; }
+  #page-releve.active, #page-passation.active, #page-travaux.active,
+  #page-jauge.active, #page-calendrier.active { gap: 26px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #page-releve.active, #page-passation.active, #page-travaux.active,
+  #page-jauge.active, #page-calendrier.active { grid-template-columns: minmax(0, 1fr); }
+  #page-releve > .card:first-child, #page-passation > .card:first-child,
+  #page-travaux > .card:first-child, #page-jauge > .card:first-child,
+  #page-calendrier > .card:first-child { grid-column: auto; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  body { padding-bottom: 34px; }
+  header, .container { max-width: 100%; }
+  .container { padding: 22px; }
+  .card { padding: 22px; }
+  .side-menu { width: 300px; }
+}
+
+/* =========================================================
+   CORRECTIF V5.7.1 — ALIGNEMENT DES ESPACES DESKTOP
+   Corrige les règles plus spécifiques du thème BRED (Espace Chef)
+   sans modifier le rendu mobile ni la logique JavaScript.
+   ========================================================= */
+@media screen and (min-width: 1024px) {
+  /* Le contenu principal doit commencer après le menu fixe. */
+  body.on-chef.chef-home header {
+    width: calc(100% - var(--agent-sidebar)) !important;
+    margin: 0 0 0 var(--agent-sidebar) !important;
+    min-height: 76px;
+    height: 76px;
+    padding: 13px 34px;
+    position: sticky;
+    top: 0;
+    align-items: center;
+  }
+  body.on-chef.chef-home .container {
+    width: calc(100% - var(--agent-sidebar)) !important;
+    max-width: none !important;
+    margin: -1px 0 0 var(--agent-sidebar) !important;
+    padding: 28px clamp(28px, 3vw, 52px) 60px !important;
+    min-height: calc(100vh - 75px);
+    border-radius: 0 !important;
+    background: var(--sheet-bg);
+  }
+  body.on-chef.chef-home #page-chef {
+    width: 100%;
+    min-width: 0;
+  }
+  body.on-chef.chef-home .chef-body {
+    width: 100% !important;
+    max-width: 1320px !important;
+    margin: 0 auto !important;
+  }
+  body.on-chef.chef-home .cd-hero {
+    width: min(100%, 620px);
+    max-width: 620px;
+  }
+  body.on-chef.chef-home .cd-nav {
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(130px, 1fr));
+    gap: 16px;
+    margin-top: 30px;
+  }
+  body.on-chef.chef-home .cd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media screen and (min-width: 1024px) and (max-width: 1279px) {
+  body.on-chef.chef-home .cd-nav {
+    grid-template-columns: repeat(3, minmax(120px, 1fr));
+  }
+}
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  body.on-chef.chef-home .chef-body {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+}

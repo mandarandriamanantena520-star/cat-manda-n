@@ -14,9 +14,7 @@ CORRIGÉ
    la fonction est introuvable/non déployée ou injoignable (Internet, CORS). Le message indique
    maintenant la fonction à déployer (gmail-inbox / rapid-processor).
 4) supabase/profil-securise.sql : peut être relancé sans erreur (drop policy if exists).
-5) Rapports (Chef) : le PDF externe ajouté dans Rapports est maintenant celui qui est joint à
-   l'e-mail (sinon le PDF généré par CAT). Bouton « Ajouter un PDF » rendu lisible.
-6) Version V5.5 (titre, manifeste, cache PWA).
+5) Version V5.5 (titre, manifeste, cache PWA).
 
 À FAIRE DE VOTRE CÔTÉ (le code ne peut pas le faire)
 - Redéployer gmail-inbox.ts (nouvelle version) dans Supabase, Verify JWT désactivé.

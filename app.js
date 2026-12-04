@@ -334,12 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function initCTSelects() {
-    const ctOpts = [];
-    for (let v = 400; v <= 2400; v += 5) { ctOpts.push(`<option value="${v}">${v}</option>`); }
-    ['ap-ct-av', 'ap-ct-ap', 'tr-ct-av', 'tr-ct-ap'].forEach(id => {
-      const el = document.getElementById(id);
-      if(el) el.innerHTML = ctOpts.join('');
-    });
+    // V5.7 : CT AVANT / APRÈS = saisie à la main (champ numérique), plus de liste déroulante (400 à 2400 par pas de 5)
   }
   initCTSelects();
 
@@ -372,17 +367,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const apCtAv = document.getElementById('ap-ct-av'); const apCtAp = document.getElementById('ap-ct-ap'); const apCtDiff = document.getElementById('ap-ct-diff');
   function calcAppointCT() { if(!apCtAv || !apCtAp) return; let av = parseInt(apCtAv.value) || 0; let ap = parseInt(apCtAp.value) || 0; apCtDiff.textContent = av - ap; }
-  if(apCtAv) apCtAv.addEventListener('change', calcAppointCT);
-  if(apCtAp) apCtAp.addEventListener('change', calcAppointCT);
+  if(apCtAv) apCtAv.addEventListener('input', calcAppointCT); apCtAv.addEventListener('change', calcAppointCT);
+  if(apCtAp) apCtAp.addEventListener('input', calcAppointCT); apCtAp.addEventListener('change', calcAppointCT);
 
   const trCtAv = document.getElementById('tr-ct-av'); const trCtAp = document.getElementById('tr-ct-ap'); const trQte = document.getElementById('tr-qte');
   function calcTransfert() { if(!trCtAv || !trCtAp) return; let av = parseInt(trCtAv.value) || 0; let ap = parseInt(trCtAp.value) || 0; trQte.textContent = ap - av; }
-  if(trCtAv) trCtAv.addEventListener('change', calcTransfert);
-  if(trCtAp) trCtAp.addEventListener('change', calcTransfert);
+  if(trCtAv) trCtAv.addEventListener('input', calcTransfert); trCtAv.addEventListener('change', calcTransfert);
+  if(trCtAp) trCtAp.addEventListener('input', calcTransfert); trCtAp.addEventListener('change', calcTransfert);
 
   const btnSaveAppoint = document.getElementById('btn-save-appoint');
   if(btnSaveAppoint) {
     btnSaveAppoint.addEventListener('click', async () => {
+      if (!document.getElementById('ap-ct-av').value || !document.getElementById('ap-ct-ap').value) { if (!confirm("CT AVANT / APRÈS tsy feno : ilaina amin'ny DPR. Tohizana ihany ve ?")) return; }
       const newAppoint = {
         groupe: document.getElementById('ap-groupe').value, date: document.getElementById('ap-date').value, etat: document.getElementById('ap-etat').value,
         heureAv: document.getElementById('ap-heure-av').value, heureAp: document.getElementById('ap-heure-ap').value, duree: chronoDisplay.textContent,
@@ -401,6 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnSaveTransfert = document.getElementById('btn-save-transfert');
   if(btnSaveTransfert) {
     btnSaveTransfert.addEventListener('click', async () => {
+      if (!document.getElementById('tr-ct-av').value || !document.getElementById('tr-ct-ap').value) { if (!confirm("CT AVANT / APRÈS tsy feno : ilaina amin'ny DPR. Tohizana ihany ve ?")) return; }
       const newTransfert = {
         citerne: (document.getElementById('tr-citerne') || {}).value || '', pigeAv: (document.getElementById('tr-pige-av') || {}).value || '', pigeAp: (document.getElementById('tr-pige-ap') || {}).value || '',
         date: document.getElementById('tr-date').value, heure: document.getElementById('tr-heure').value,
@@ -825,8 +822,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const p = (g('kwh1_' + n) != null && g('kwh0_' + n) != null) ? g('kwh1_' + n) - g('kwh0_' + n) : null;        // HFF = EMCP J+1 − J
       const h = (g('hm1_' + n) != null && g('hm0_' + n) != null) ? Math.round(g('hm1_' + n)) - Math.round(g('hm0_' + n)) : null;   // V5.1 : index HM arrondis AVANT la soustraction (comme le DPR : 22388 - 22375 = 13)
       // V4.47 : Appoint GO = somme des Qté (L) de la ligne 1 (litres groupe), comme sur la fiche papier. La ligne 2 (Cuve T) n'intervient plus dans la consommation.
-      let q = 0; fichePage.querySelectorAll(`[data-k^="ap${n}_"][data-k$="_qC"]`).forEach(e => { const m = /^ap\d_(\d+)_qC$/.exec(e.dataset.k), c = fNum(e.value), l = m ? fNum((el(`ap${n}_${m[1]}_qL`) || {}).value) : null; q += (c != null ? c : (l || 0)); });   // V5.1 : Qté Appt CT (Cuve T, ligne 2) ; si CT AV/AP manquant -> Qté (L) ligne 1
-      const c = (g('niv0_' + n) != null && g('niv1_' + n) != null) ? g('niv0_' + n) + q - g('niv1_' + n) : null;      // V5.1 : Consom = NIVEAU GO 06h J + Qté Appt CT (Cuve T) − NIVEAU GO 06h J+1
+      // V5.6 : FICHE = Appoint GO groupe (ligne 1, Qté en litres groupe), comme la fiche papier. (Le DPR/PPS gardent la Cuve T, ligne 2.)
+      let q = 0; fichePage.querySelectorAll(`[data-k^="ap${n}_"][data-k$="_qL"]`).forEach(e => { q += (fNum(e.value) || 0); });
+      const c = (g('niv0_' + n) != null && g('niv1_' + n) != null) ? g('niv0_' + n) + q - g('niv1_' + n) : null;      // V5.6 : Consom (fiche) = NIVEAU GO 06h J + Qté appoints groupe (ligne 1) − NIVEAU GO 06h J+1
       const s = (c != null && p > 0) ? c * CFG.densite / p : null;
       put('p_' + n, fmt(p)); put('c_' + n, fmt(c)); put('h_' + n, fmt(h, 0)); put('s_' + n, fmt(s, 2));
       if (p != null) { tp += p; aP = true; }
@@ -1567,7 +1565,7 @@ document.addEventListener('DOMContentLoaded', () => {
       b.querySelector('button').onclick = () => worker.postMessage('SKIP_WAITING');
       document.body.appendChild(b);
     };
-    navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(window.APP_VERSION || 'V5.5')).then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(window.APP_VERSION || 'V5.7')).then(reg => {
       if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

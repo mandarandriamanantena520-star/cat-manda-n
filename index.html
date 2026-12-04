@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CAT by Manda V5.5</title>
+  <title>CAT by Manda V5.7</title>
   <script src="version.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="theme-pro.css">
   <link rel="stylesheet" href="theme-bred.css">
+  <link rel="stylesheet" href="desktop-agent.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1C4B9C">
-  <meta name="application-name" content="CAT by Manda V5.5">
+  <meta name="application-name" content="CAT by Manda V5.7">
   <meta name="apple-mobile-web-app-title" content="CAT Manda">
   <link rel="icon" href="icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js"></script>
@@ -257,8 +258,8 @@
 
         <div class="sec">Niveaux Cuve T (CT)</div>
         <div class="grid2">
-          <div><label>CT AVANT (cm)</label><select id="ap-ct-av"></select></div>
-          <div><label>CT APRÈS (cm)</label><select id="ap-ct-ap"></select></div>
+          <div><label>CT AVANT (cm)</label><input type="number" id="ap-ct-av" inputmode="numeric" step="1" min="0" placeholder="ex. 740" autocomplete="off"></div>
+          <div><label>CT APRÈS (cm)</label><input type="number" id="ap-ct-ap" inputmode="numeric" step="1" min="0" placeholder="ex. 740" autocomplete="off"></div>
         </div>
         <div class="result" style="font-size:14px; padding:12px; margin-top:10px; background:var(--surface); border:1px dashed var(--border);">
           Différence CT (auto) : <b id="ap-ct-diff">0</b> cm
@@ -284,8 +285,8 @@
         </div>
 
         <div class="grid2">
-          <div><label>CT AVANT (cm)</label><select id="tr-ct-av"></select></div>
-          <div><label>CT APRÈS (cm)</label><select id="tr-ct-ap"></select></div>
+          <div><label>CT AVANT (cm)</label><input type="number" id="tr-ct-av" inputmode="numeric" step="1" min="0" placeholder="ex. 740" autocomplete="off"></div>
+          <div><label>CT APRÈS (cm)</label><input type="number" id="tr-ct-ap" inputmode="numeric" step="1" min="0" placeholder="ex. 740" autocomplete="off"></div>
         </div>
         <div class="result" style="font-size:14px; padding:12px; margin-top:10px; background:var(--surface); border:1px dashed var(--border);">
           Quantité transférée (auto) : <b id="tr-qte">0</b> cm
